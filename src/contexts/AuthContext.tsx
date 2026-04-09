@@ -121,23 +121,40 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.setItem('authUser', JSON.stringify(demoUser));
   };
 
-  const logout = async () => {
-    try {
-      await fetch(`${API_URL}/auth/logout`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-    } catch (err) {
-      console.error('Logout error:', err);
-    } finally {
-      setUser(null);
-      setToken(null);
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('authUser');
-      setError(null);
+  const clearAuthState = () => {
+    setUser(null);
+    setToken(null);
+    setError(null);
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('authUser');
+  };
+
+  const logout = () => {
+    const currentToken = token;
+
+    // Clear session immediately so UI logs out without waiting for network.
+    clearAuthState();
+
+    if (!currentToken) {
+      return;
     }
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 1500);
+
+    void fetch(`${API_URL}/auth/logout`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${currentToken}`,
+      },
+      signal: controller.signal,
+    })
+      .catch((err) => {
+        console.error('Logout error:', err);
+      })
+      .finally(() => {
+        window.clearTimeout(timeoutId);
+      });
   };
 
   const value: AuthContextType = {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { getDashboardPathByRole } from '../../utils/authNavigation';
 import styles from './Login.module.css';
 
 export const Login = () => {
@@ -28,7 +29,12 @@ export const Login = () => {
 
     try {
       await login(formData.tendangnhap, formData.matkhau);
-      navigate('/admin/dashboard');
+
+      const savedUser = localStorage.getItem('authUser');
+      const parsedUser = savedUser ? JSON.parse(savedUser) : null;
+      const nextPath = getDashboardPathByRole(parsedUser?.vaitro);
+
+      navigate(nextPath);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Đăng nhập thất bại');
     }
@@ -43,15 +49,9 @@ export const Login = () => {
     // Đăng nhập demo với vai trò được chọn
     demoLoginWithRole(role);
     setShowRoleDialog(false);
-    
-    // Điều hướng trang dựa trên vai trò
-    if (role === 'Giamho') {
-      navigate('/guardian/dashboard');
-    } else if (role === 'Nhanvien') {
-      navigate('/healthcare-worker/dashboard');
-    } else {
-      navigate('/admin/dashboard');
-    }
+
+    const nextPath = getDashboardPathByRole(role);
+    navigate(nextPath);
   };
 
   const handleGoToUserDashboard = () => {

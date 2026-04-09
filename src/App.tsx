@@ -13,6 +13,8 @@ import Contact from './pages/sections/contact/Contact'
 import Footer from './pages/layout/Footer'
 import Login from './pages/admin/Login'
 import AdminDashboard from './pages/admin/dashboard/AdminDashboard'
+import HealthcareWorkerDashboard from './pages/healthcare-worker-dashboard/HealthcareWorkerDashboard'
+import { getDashboardPathByRole } from './utils/authNavigation'
 import styles from './App.module.css'
 
 // Landing Page Component
@@ -50,6 +52,16 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+function RoleDashboardRedirect() {
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Đang tải...</div>
+  }
+
+  return <Navigate to={getDashboardPathByRole(user?.vaitro)} replace />
+}
+
 function AppContent() {
   return (
     <Routes>
@@ -63,6 +75,30 @@ function AppContent() {
         element={
           <ProtectedRoute>
             <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/guardian/dashboard"
+        element={
+          <ProtectedRoute>
+            <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/healthcare-worker/dashboard"
+        element={
+          <ProtectedRoute>
+            <HealthcareWorkerDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <RoleDashboardRedirect />
           </ProtectedRoute>
         }
       />
