@@ -1,0 +1,542 @@
+.scheduleManagementWrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 1.5rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.header h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.headerActions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.addBtn,
+.exportBtn {
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.addBtn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.addBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.exportBtn {
+  background: #f0f4f8;
+  color: #2c3e50;
+  border: 1px solid #ddd;
+}
+
+.exportBtn:hover {
+  background: #e8ecf1;
+}
+
+/* Main Container */
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Calendar Section */
+.calendarSection {
+  background: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.calendarWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.monthHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navBtn {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  transition: background 0.2s ease;
+  color: #667eea;
+}
+
+.navBtn:hover {
+  background: #f0f4f8;
+}
+
+.monthYear {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+  min-width: 150px;
+  text-align: center;
+}
+
+/* Weekday Row */
+.weekdayRow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.weekdayCell {
+  padding: 0.75rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #667eea;
+  background: #f8fafc;
+  border-radius: 0.375rem;
+}
+
+/* Calendar Grid */
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+}
+
+.emptyCell {
+  aspect-ratio: 1;
+  background: transparent;
+}
+
+.dayCell {
+  aspect-ratio: 1;
+  border: 1.5px solid #e8ecf1;
+  border-radius: 0.5rem;
+  background: white;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.dayCell:hover {
+  background: #f8fafc;
+  border-color: #667eea;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+}
+
+.dayCell.selected {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.dayCell.selected .dayNumber {
+  color: white;
+}
+
+.dayCell.hasSchedules {
+  background: #f0f4ff;
+  border-color: #667eea;
+}
+
+.dayCell.hasSchedules.selected {
+  background: #667eea;
+}
+
+.dayNumber {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #2c3e50;
+}
+
+.dayCell.selected .dayNumber {
+  color: white;
+}
+
+/* Schedule Indicators */
+.scheduleIndicators {
+  display: flex;
+  gap: 0.2rem;
+  flex-wrap: wrap;
+  width: 100%;
+  justify-content: center;
+}
+
+.indicator {
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+}
+
+.indicator-completed {
+  background-color: #10b981;
+}
+
+.indicator-scheduled {
+  background-color: #3b82f6;
+}
+
+.indicator-missed {
+  background-color: #ef4444;
+}
+
+.indicator-postponed {
+  background-color: #f59e0b;
+}
+
+.moreIndicator {
+  font-size: 0.6rem;
+  color: #667eea;
+  font-weight: 600;
+  margin-top: 0.1rem;
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 0.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+}
+
+.dot-completed {
+  background-color: #10b981;
+}
+
+.dot-scheduled {
+  background-color: #3b82f6;
+}
+
+.dot-missed {
+  background-color: #ef4444;
+}
+
+.dot-postponed {
+  background-color: #f59e0b;
+}
+
+/* Cards Section */
+.cardsSection {
+  background: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+}
+
+.cardsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e8ecf1;
+}
+
+.cardsHeader h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.filterButtons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.filterBtn {
+  padding: 0.5rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 0.375rem;
+  background: white;
+  color: #4b5563;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filterBtn:hover {
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.filterBtn.active {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+/* Cards Container */
+.cardsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  color: #999;
+  gap: 0.5rem;
+}
+
+.emptyState p:first-child {
+  font-size: 2.5rem;
+}
+
+.emptyState p:last-child {
+  font-size: 0.95rem;
+}
+
+/* Vaccination Card */
+.vaccinationCard {
+  border: 1px solid #e8ecf1;
+  border-radius: 0.625rem;
+  padding: 1.25rem;
+  background: white;
+  transition: all 0.2s ease;
+}
+
+.vaccinationCard:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #f0f4f8;
+}
+
+.cardTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cardTitle h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.patientId {
+  font-size: 0.8rem;
+  color: #999;
+  font-weight: 500;
+}
+
+.statusBadge {
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.375rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statusCompleted {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.statusScheduled {
+  background: #dbeafe;
+  color: #0c2d6b;
+}
+
+.statusMissed {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.statusPostponed {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+/* Card Content */
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cardRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.label {
+  font-weight: 500;
+  color: #667eea;
+}
+
+.value {
+  color: #2c3e50;
+  font-weight: 500;
+}
+
+/* Card Actions */
+.cardActions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.actionBtn {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  border: none;
+  border-radius: 0.375rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 120px;
+}
+
+.actionBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.viewBtn {
+  background: #f0f4f8;
+  color: #667eea;
+  border: 1px solid #ddd;
+}
+
+.viewBtn:hover {
+  background: #e8ecf1;
+}
+
+/* Responsive Design */
+@media (max-width: 1400px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+
+  .dayCell {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cardsHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filterButtons {
+    width: 100%;
+  }
+
+  .cardActions {
+    flex-direction: column;
+  }
+
+  .actionBtn {
+    width: 100%;
+  }
+
+  .legend {
+    gap: 1rem;
+  }
+
+  .dayCell {
+    padding: 0.35rem;
+  }
+
+  .scheduleIndicators {
+    gap: 0.15rem;
+  }
+
+  .indicator {
+    width: 0.3rem;
+    height: 0.3rem;
+  }
+}
