@@ -4,6 +4,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { PatientManagement } from '../patient-management';
 import { StaffManagement } from '../staff-management';
 import { RecipientsManagement } from '../recipients';
+import { GuardianPatientRecords } from '../guardian-patient-records';
 import { StaffAccountsManagement } from '../accounts';
 import { ScheduleManagement } from '../schedule-management';
 import { VaccineManagement } from '../vaccine-management';
@@ -14,7 +15,8 @@ import styles from './AdminDashboard.module.css';
 export const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const [activeMenu, setActiveMenu] = useState('patients');
+  const defaultMenu = user?.vaitro === 'Giamho' ? 'patientRecords' : 'patients';
+  const [activeMenu, setActiveMenu] = useState(defaultMenu);
 
   const handleLogout = () => {
     logout();
@@ -41,16 +43,22 @@ export const AdminDashboard = () => {
       accessLevel: ['Giamho', 'Nhanvien', 'Truongtram']
     },
     {
+      id: 'patientRecords',
+      label: 'Hồ Sơ Người Tiêm',
+      icon: '📋',
+      accessLevel: ['Giamho']
+    },
+    {
       id: 'patients',
       label: 'Quản Lý Người Tiêm',
       icon: '👥',
-      accessLevel: ['Giamho', 'Nhanvien', 'Truongtram']
+      accessLevel: ['Nhanvien', 'Truongtram']
     },
     {
       id: 'recipients',
       label: 'Hồ Sơ Tiêm',
       icon: '🧒',
-      accessLevel: ['Giamho', 'Nhanvien', 'Truongtram']
+      accessLevel: ['Nhanvien', 'Truongtram']
     },
     {
       id: 'staff',
@@ -131,6 +139,10 @@ export const AdminDashboard = () => {
         <section className={styles.content}>
           {activeMenu === 'overview' && (
             <OverviewSection userRole={user?.vaitro} />
+          )}
+
+          {activeMenu === 'patientRecords' && (
+            <GuardianPatientRecords />
           )}
 
           {activeMenu === 'patients' && (
