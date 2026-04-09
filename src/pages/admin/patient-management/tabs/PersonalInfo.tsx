@@ -1,14 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './TabStyles.module.css';
 
 interface PersonalInfoProps {
   patient: any;
   onUpdate: (data: any) => void;
+  readOnly?: boolean;
 }
 
-export const PersonalInfo = ({ patient, onUpdate }: PersonalInfoProps) => {
+export const PersonalInfo = ({ patient, onUpdate, readOnly = false }: PersonalInfoProps) => {
   const [formData, setFormData] = useState(patient || {});
   const [isEditing, setIsEditing] = useState(false);
+
+  useEffect(() => {
+    setFormData(patient || {});
+    setIsEditing(false);
+  }, [patient]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
@@ -28,7 +34,7 @@ export const PersonalInfo = ({ patient, onUpdate }: PersonalInfoProps) => {
     <div className={styles.tabWrapper}>
       <div className={styles.formHeader}>
         <h2>Thông Tin Cá Nhân</h2>
-        {!isEditing && (
+        {!readOnly && !isEditing && (
           <button className={styles.editBtn} onClick={() => setIsEditing(true)}>
             ✏️ Sửa
           </button>
@@ -36,6 +42,7 @@ export const PersonalInfo = ({ patient, onUpdate }: PersonalInfoProps) => {
       </div>
 
       <form className={styles.form}>
+        <fieldset className={styles.formFieldset} disabled={readOnly || !isEditing}>
         {/* Row 1: Mã Đối Tượng, Họ Tên, Ngày Sinh, Giới Tính */}
         <div className={styles.formRow}>
           <div className={styles.formGroup}>
@@ -397,7 +404,9 @@ export const PersonalInfo = ({ patient, onUpdate }: PersonalInfoProps) => {
         </div>
 
         {/* Action Buttons */}
-        {isEditing && (
+        </fieldset>
+
+        {isEditing && !readOnly && (
           <div className={styles.actionButtons}>
             <button
               type="button"

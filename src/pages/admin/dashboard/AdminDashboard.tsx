@@ -40,7 +40,7 @@ export const AdminDashboard = () => {
       id: 'schedule',
       label: 'Lịch Tiêm',
       icon: '📅',
-      accessLevel: ['Giamho', 'Nhanvien', 'Truongtram']
+      accessLevel: ['Nhanvien', 'Truongtram']
     },
     {
       id: 'patientRecords',

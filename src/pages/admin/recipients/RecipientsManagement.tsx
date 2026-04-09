@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { FaPlus, FaSearch, FaPhone, FaTransgender } from 'react-icons/fa'
+import { useAuth } from '../../../contexts/AuthContext'
+import { filterRecordsForGuardian } from '../../../utils/guardianAccess'
 import styles from './RecipientsManagement.module.css'
 
 type RecipientStatus = 'Đang theo dõi' | 'Đã đủ mũi'
@@ -14,6 +16,8 @@ interface Recipient {
   address: string
   status: RecipientStatus
   caregiver?: string
+  guardianAccountId?: string
+  guardianPhone?: string
 }
 
 const seedRecipients: Recipient[] = [
@@ -26,7 +30,9 @@ const seedRecipients: Recipient[] = [
     phone: '0912 345 678',
     address: 'Hoàn Kiếm, Hà Nội',
     status: 'Đang theo dõi',
-    caregiver: 'Trần Thị Bình'
+    caregiver: 'Trần Thị Bình',
+    guardianAccountId: 'GH001',
+    guardianPhone: '0987654321'
   },
   {
     id: 2,
@@ -37,7 +43,9 @@ const seedRecipients: Recipient[] = [
     phone: '0934 567 891',
     address: 'Ba Đình, Hà Nội',
     status: 'Đang theo dõi',
-    caregiver: 'Vũ Thị Lan'
+    caregiver: 'Vũ Thị Lan',
+    guardianAccountId: 'GH002',
+    guardianPhone: '0945123456'
   },
   {
     id: 3,
@@ -48,7 +56,9 @@ const seedRecipients: Recipient[] = [
     phone: '0923 456 789',
     address: 'Quận 1, TP.HCM',
     status: 'Đã đủ mũi',
-    caregiver: 'Lý Thị Hoa'
+    caregiver: 'Lý Thị Hoa',
+    guardianAccountId: 'GH003',
+    guardianPhone: '0903456789'
   }
 ]
 
@@ -67,6 +77,7 @@ const emptyRecipient: Recipient = {
 }
 
 export default function RecipientsManagement() {
+  const { user } = useAuth()
   const [recipients, setRecipients] = useState<Recipient[]>(seedRecipients)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'Tất cả' | RecipientStatus>('Tất cả')
@@ -74,15 +85,20 @@ export default function RecipientsManagement() {
   const [dialogMode, setDialogMode] = useState<'add' | 'edit'>('add')
   const [form, setForm] = useState<Recipient>(emptyRecipient)
   const [deleteTarget, setDeleteTarget] = useState<Recipient | null>(null)
+  const isGuardian = user?.vaitro === 'Giamho'
+
+  const visibleRecipients = useMemo(() => {
+    return filterRecordsForGuardian(recipients, user) as Recipient[]
+  }, [recipients, user])
 
   const filtered = useMemo(() => {
-    return recipients.filter((r) => {
+    return visibleRecipients.filter((r) => {
       const term = search.toLowerCase()
       const matchesSearch = r.name.toLowerCase().includes(term) || r.madoituong.toLowerCase().includes(term) || r.address.toLowerCase().includes(term)
       const matchesStatus = statusFilter === 'Tất cả' ? true : r.status === statusFilter
       return matchesSearch && matchesStatus
     })
-  }, [recipients, search, statusFilter])
+  }, [visibleRecipients, search, statusFilter])
 
   const getNextRecipientCode = (list: Recipient[]) => {
     const maxCode = list.reduce((max, r) => {
@@ -95,6 +111,8 @@ export default function RecipientsManagement() {
   }
 
   const openAdd = () => {
+    if (isGuardian) return
+
     setDialogMode('add')
     setForm({
       ...emptyRecipient,
@@ -105,6 +123,8 @@ export default function RecipientsManagement() {
   }
 
   const openEdit = (r: Recipient) => {
+    if (isGuardian) return
+
     setDialogMode('edit')
     setForm({ ...r })
     setDialogOpen(true)
@@ -113,6 +133,8 @@ export default function RecipientsManagement() {
   const closeDialog = () => setDialogOpen(false)
 
   const save = () => {
+    if (isGuardian) return
+
     if (!form.name.trim()) return
 
     const payload = {
@@ -129,6 +151,8 @@ export default function RecipientsManagement() {
   }
 
   const confirmDelete = () => {
+    if (isGuardian) return
+
     if (!deleteTarget) return
     setRecipients((prev) => prev.filter((r) => r.id !== deleteTarget.id))
     setDeleteTarget(null)
@@ -142,11 +166,13 @@ export default function RecipientsManagement() {
           <h1>Người tiêm</h1>
           <p className={styles.subtitle}>Lưu thông tin người tiêm, liên hệ và tình trạng tiêm.</p>
         </div>
-        <div className={styles.actions}>
-          <button className={styles.primaryBtn} onClick={openAdd}>
-            <FaPlus /> Thêm người tiêm
-          </button>
-        </div>
+        {!isGuardian && (
+          <div className={styles.actions}>
+            <button className={styles.primaryBtn} onClick={openAdd}>
+              <FaPlus /> Thêm người tiêm
+            </button>
+          </div>
+        )}
       </div>
 
       <div className={styles.toolbar}>
@@ -207,10 +233,14 @@ export default function RecipientsManagement() {
                 </td>
                 <td>{r.caregiver || '—'}</td>
                 <td>
-                  <div className={styles.rowActions}>
-                    <button className={styles.iconBtn} onClick={() => openEdit(r)} title="Sửa">✏️</button>
-                    <button className={styles.iconBtnDanger} onClick={() => setDeleteTarget(r)} title="Xoá">🗑️</button>
-                  </div>
+                  {!isGuardian ? (
+                    <div className={styles.rowActions}>
+                      <button className={styles.iconBtn} onClick={() => openEdit(r)} title="Sửa">✏️</button>
+                      <button className={styles.iconBtnDanger} onClick={() => setDeleteTarget(r)} title="Xoá">🗑️</button>
+                    </div>
+                  ) : (
+                    <span className={styles.muted}>Chỉ xem</span>
+                  )}
                 </td>
               </tr>
             ))}
@@ -218,7 +248,7 @@ export default function RecipientsManagement() {
         </table>
       </div>
 
-      {dialogOpen && (
+      {dialogOpen && !isGuardian && (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
             <div className={styles.modalHeader}>
@@ -269,7 +299,7 @@ export default function RecipientsManagement() {
         </div>
       )}
 
-      {deleteTarget && (
+      {deleteTarget && !isGuardian && (
         <div className={styles.modalOverlay}>
           <div className={styles.confirmBox}>
             <h3>Xoá người tiêm?</h3>

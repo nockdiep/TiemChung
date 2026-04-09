@@ -51,6 +51,13 @@
   gap: 24px;
 }
 
+.formFieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
 .formSection {
   background: #f9fafb;
   padding: 16px;

@@ -1,46 +1,64 @@
 import { useMemo } from 'react';
 import styles from './AdminDashboard.module.css';
 import { mockPatients } from '../patient-management/mockData';
+import { useAuth } from '../../../contexts/AuthContext';
+import { filterRecordsForGuardian } from '../../../utils/guardianAccess';
 
 interface OverviewProps {
   userRole?: 'Giamho' | 'Nhanvien' | 'Truongtram';
 }
 
 export const OverviewSection = ({ userRole }: OverviewProps) => {
-  const isGuardian = userRole === 'Giamho';
-  const isHealthcareWorker = userRole === 'Nhanvien';
+  const { user } = useAuth();
+  const isGuardian = (userRole || user?.vaitro) === 'Giamho';
+  const isHealthcareWorker = (userRole || user?.vaitro) === 'Nhanvien';
+  const visiblePatients = useMemo(() => {
+    return filterRecordsForGuardian(mockPatients, user);
+  }, [user]);
+
   // Tính toán thống kê từ mock data
   const stats = useMemo(() => {
-    const totalPatients = mockPatients.length;
-    const totalVaccinations = mockPatients.reduce((sum, patient) => 
+    const totalPatients = visiblePatients.length;
+    const totalVaccinations = visiblePatients.reduce((sum: number, patient: any) => 
       sum + (patient.vaccinationHistory?.length || 0), 0
     );
     
-    const patientsWithVaccination = mockPatients.filter(p => 
+    const patientsWithVaccination = visiblePatients.filter((p: any) => 
       p.vaccinationHistory && p.vaccinationHistory.length > 0
     ).length;
     
-    const completedVaccinations = mockPatients.reduce((sum, patient) => 
-      sum + (patient.vaccinationHistory?.filter(v => v.ketQua === 'Thành công').length || 0), 0
+    const completedVaccinations = visiblePatients.reduce((sum: number, patient: any) => 
+      sum + (patient.vaccinationHistory?.filter((v: any) => v.ketQua === 'Thành công').length || 0), 0
     );
 
-    const recentUpdates = mockPatients
-      .flatMap(p => (p.updateHistory || []).map(u => ({ ...u, patientName: p.hovaten })))
-      .sort((a, b) => new Date(b.ngayCapNhat).getTime() - new Date(a.ngayCapNhat).getTime())
+    const recentUpdates = visiblePatients
+      .flatMap((p: any) => (p.updateHistory || []).map((u: any) => ({ ...u, patientName: p.hovaten })))
+      .sort((a: any, b: any) => new Date(b.ngayCapNhat).getTime() - new Date(a.ngayCapNhat).getTime())
       .slice(0, 5);
 
     // Tính tuổi trung bình
-    const avgAge = Math.round(
-      mockPatients.reduce((sum, p) => {
+    const avgAge = totalPatients > 0
+      ? Math.round(
+      visiblePatients.reduce((sum: number, p: any) => {
         const birthYear = new Date(p.ngaysinh).getFullYear();
         const age = new Date().getFullYear() - birthYear;
         return sum + age;
-      }, 0) / mockPatients.length
-    );
+      }, 0) / totalPatients
+    )
+      : 0;
 
     // Tỷ lệ hoàn thành tiêm
-    const vaccineCompletionRate = mockPatients.length > 0
+    const vaccineCompletionRate = totalVaccinations > 0
       ? Math.round((completedVaccinations / totalVaccinations) * 100)
+      : 0;
+
+    const patientsCoverageRate = totalPatients > 0
+      ? Math.round((patientsWithVaccination / totalPatients) * 100)
+      : 0;
+
+    const pendingPatients = totalPatients - patientsWithVaccination;
+    const pendingPatientsRate = totalPatients > 0
+      ? Math.round((pendingPatients / totalPatients) * 100)
       : 0;
 
     return {
@@ -50,9 +68,12 @@ export const OverviewSection = ({ userRole }: OverviewProps) => {
       completedVaccinations,
       avgAge,
       vaccineCompletionRate,
+      patientsCoverageRate,
+      pendingPatients,
+      pendingPatientsRate,
       recentUpdates
     };
-  }, []);
+  }, [visiblePatients]);
 
   return (
     <div className={styles.section}>
@@ -106,12 +127,12 @@ export const OverviewSection = ({ userRole }: OverviewProps) => {
           </div>
           <div className={styles.statValue}>{stats.patientsWithVaccination}</div>
           <div className={styles.statPercentage}>
-            {Math.round((stats.patientsWithVaccination / stats.totalPatients) * 100)}% của tổng số
+            {stats.patientsCoverageRate}% của tổng số
           </div>
           <div className={styles.progressBar}>
             <div 
               className={styles.progressFill}
-              style={{ width: `${(stats.patientsWithVaccination / stats.totalPatients) * 100}%` }}
+              style={{ width: `${stats.patientsCoverageRate}%` }}
             ></div>
           </div>
         </div>
@@ -138,15 +159,15 @@ export const OverviewSection = ({ userRole }: OverviewProps) => {
             <span className={styles.statEmoji}>⏳</span>
             <h4>Chưa Tiêm</h4>
           </div>
-          <div className={styles.statValue}>{stats.totalPatients - stats.patientsWithVaccination}</div>
+          <div className={styles.statValue}>{stats.pendingPatients}</div>
           <div className={styles.statPercentage}>
-            {Math.round(((stats.totalPatients - stats.patientsWithVaccination) / stats.totalPatients) * 100)}% cần theo dõi
+            {stats.pendingPatientsRate}% cần theo dõi
           </div>
           <div className={styles.progressBar} style={{ backgroundColor: '#fee2e2' }}>
             <div 
               className={styles.progressFill}
               style={{ 
-                width: `${((stats.totalPatients - stats.patientsWithVaccination) / stats.totalPatients) * 100}%`,
+                width: `${stats.pendingPatientsRate}%`,
                 backgroundColor: '#ef4444'
               }}
             ></div>

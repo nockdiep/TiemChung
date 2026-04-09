@@ -86,10 +86,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Demo mode - for testing without backend
   const demoLogin = () => {
     const demoUser: User = {
-      mataikhoan: 'DEMO001',
-      tendangnhap: 'demo',
-      hovaten: 'Demo User',
-      sodienthoai: '0900000000',
+      mataikhoan: 'GH001',
+      tendangnhap: 'giamho_demo',
+      hovaten: 'Trần Thị Bình',
+      sodienthoai: '0987654321',
       vaitro: 'Giamho'
     };
 
@@ -106,6 +106,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       'Nhanvien': 'Nhân Viên Y Tế',
       'Truongtram': 'Trưởng Trạm'
     };
+
+    if (vaitro === 'Giamho') {
+      const guardianDemoUser: User = {
+        mataikhoan: 'GH001',
+        tendangnhap: 'giamho_demo',
+        hovaten: 'Trần Thị Bình',
+        sodienthoai: '0987654321',
+        vaitro: 'Giamho'
+      };
+
+      setUser(guardianDemoUser);
+      setToken('demo-token');
+      localStorage.setItem('authToken', 'demo-token');
+      localStorage.setItem('authUser', JSON.stringify(guardianDemoUser));
+      return;
+    }
 
     const demoUser: User = {
       mataikhoan: `DEMO${vaitro}`,

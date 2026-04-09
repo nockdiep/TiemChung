@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
 import styles from './PatientManagement.module.css';
 import PersonalInfo from './tabs/PersonalInfo';
@@ -7,20 +7,32 @@ import Nutrition from './tabs/Nutrition';
 import Services from './tabs/Services';
 import UpdateHistory from './tabs/UpdateHistory';
 import { mockPatients } from './mockData';
+import { filterRecordsForGuardian } from '../../../utils/guardianAccess';
 
 export const PatientManagement = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'personal' | 'vaccination' | 'nutrition' | 'services' | 'history'>('personal');
-  const [patients, setPatients] = useState<any[]>([]);
+  const [patients, setPatients] = useState<any[]>(mockPatients);
   const [selectedPatient, setSelectedPatient] = useState<any | null>(null);
 
+  const isGuardian = user?.vaitro === 'Giamho';
   const canViewServices = user?.vaitro === 'Truongtram';
+  const visiblePatients = useMemo(() => filterRecordsForGuardian(patients, user), [patients, user]);
 
-  // Load mock data on component mount
   useEffect(() => {
-    setPatients(mockPatients);
-    setSelectedPatient(mockPatients[0]);
-  }, []);
+    if (visiblePatients.length === 0) {
+      setSelectedPatient(null);
+      return;
+    }
+
+    const stillVisible = selectedPatient
+      ? visiblePatients.some((patient) => patient.id === selectedPatient.id)
+      : false;
+
+    if (!stillVisible) {
+      setSelectedPatient(visiblePatients[0]);
+    }
+  }, [visiblePatients, selectedPatient]);
 
   useEffect(() => {
     if (!canViewServices && activeTab === 'services') {
@@ -29,6 +41,10 @@ export const PatientManagement = () => {
   }, [canViewServices, activeTab]);
 
   const handleAddPatient = (patientData: any) => {
+    if (isGuardian) {
+      return;
+    }
+
     const newPatient = {
       ...patientData,
       id: Date.now(),
@@ -39,6 +55,10 @@ export const PatientManagement = () => {
   };
 
   const handleUpdatePatient = (patientData: any) => {
+    if (isGuardian) {
+      return;
+    }
+
     if (selectedPatient) {
       const updated = patients.map(p =>
         p.id === selectedPatient.id ? { ...p, ...patientData } : p
@@ -49,6 +69,10 @@ export const PatientManagement = () => {
   };
 
   const handleDeletePatient = (id: number) => {
+    if (isGuardian) {
+      return;
+    }
+
     setPatients(patients.filter(p => p.id !== id));
     if (selectedPatient?.id === id) {
       setSelectedPatient(null);
@@ -59,10 +83,12 @@ export const PatientManagement = () => {
     <div className={styles.patientManagementWrapper}>
       <div className={styles.header}>
         <h1>Quản Lý Thông Tin Người Tiêm Chủng</h1>
-        <div className={styles.headerActions}>
-          <button className={styles.addBtn}>+ Thêm Mới</button>
-          <button className={styles.exportBtn}>📥 Xuất Excel</button>
-        </div>
+        {!isGuardian && (
+          <div className={styles.headerActions}>
+            <button className={styles.addBtn}>+ Thêm Mới</button>
+            <button className={styles.exportBtn}>📥 Xuất Excel</button>
+          </div>
+        )}
       </div>
 
       <div className={styles.container}>
@@ -77,10 +103,12 @@ export const PatientManagement = () => {
           </div>
 
           <div className={styles.patientList}>
-            {patients.length === 0 ? (
-              <p className={styles.emptyMessage}>Chưa có người tiêm nào</p>
+            {visiblePatients.length === 0 ? (
+              <p className={styles.emptyMessage}>
+                {isGuardian ? 'Bạn chưa có hồ sơ người tiêm thuộc phạm vi quản lý' : 'Chưa có người tiêm nào'}
+              </p>
             ) : (
-              patients.map((patient) => (
+              visiblePatients.map((patient) => (
                 <div
                   key={patient.id}
                   className={`${styles.patientItem} ${
@@ -145,6 +173,7 @@ export const PatientManagement = () => {
                   <PersonalInfo
                     patient={selectedPatient}
                     onUpdate={handleUpdatePatient}
+                    readOnly={isGuardian}
                   />
                 )}
                 {activeTab === 'vaccination' && (
@@ -162,14 +191,16 @@ export const PatientManagement = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className={styles.actionButtons}>
-                <button className={styles.deleteBtn}>🗑️ Xóa</button>
-                <button className={styles.printBtn}>🖨️ In mã vạch</button>
-              </div>
+              {!isGuardian && (
+                <div className={styles.actionButtons}>
+                  <button className={styles.deleteBtn}>🗑️ Xóa</button>
+                  <button className={styles.printBtn}>🖨️ In mã vạch</button>
+                </div>
+              )}
             </>
           ) : (
             <div className={styles.emptyState}>
-              <p>Vui lòng chọn hoặc thêm người tiêm mới</p>
+              <p>{isGuardian ? 'Không có thông tin người tiêm thuộc phạm vi của bạn' : 'Vui lòng chọn hoặc thêm người tiêm mới'}</p>
             </div>
           )}
         </div>
